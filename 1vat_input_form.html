@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartVat Input Form - Ввод данных</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            margin: -30px -30px 30px -30px;
+            border-radius: 15px 15px 0 0;
+        }
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .field {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .field input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: right;
+        }
+        .field input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .total {
+            background: #e8f5e8;
+            font-weight: bold;
+            border: 2px solid #4caf50;
+        }
+        .btn {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: transform 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        }
+        .actions {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .code-badge {
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 SmartVat Input Form</h1>
+            <p>Презентационная форма для ввода реальных данных</p>
+        </div>
+
+        <!-- Секция продаж -->
+        <div class="section">
+            <h3>📈 Verkauf (Продажи)</h3>
+            <div class="input-group">
+                <div class="field">
+                    <label><span class="code-badge">41a</span>Export в ЕС (CMR документы)</label>
+                    <input type="number" id="field41a" step="0.01" placeholder="55877.50">
+                </div>
+            </div>
+        </div>
+
+        <!-- Секция покупок -->
+        <div class="section">
+            <h3>💸 Einkauf (Покупки)</h3>
+            <div class="input-group">
+                <div class="field">
+                    <label><span class="code-badge">81a</span>Покупки в Германии (с НДС)</label>
+                    <input type="number" id="field81a" step="0.01" placeholder="369.11">
+                </div>
+                <div class="field">
+                    <label><span class="code-badge">81b</span>Товары без НДС</label>
+                    <input type="number" id="field81b" step="0.01" placeholder="44063.40">
+                </div>
+            </div>
+        </div>
+
+        <!-- Секция НДС -->
+        <div class="section">
+            <h3>🧾 Vorsteuer (Зачетный НДС)</h3>
+            <div class="input-group">
+                <div class="field">
+                    <label><span class="code-badge">66</span>НДС от поставщиков</label>
+                    <input type="number" id="field66" step="0.01" placeholder="70.13">
+                </div>
+                <div class="field">
+                    <label><span class="code-badge">62</span>Импортный НДС</label>
+                    <input type="number" id="field62" step="0.01" placeholder="8843.98">
+                </div>
+                <div class="field">
+                    <label><span class="code-badge">67</span>Другой НДС</label>
+                    <input type="number" id="field67" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+        </div>
+
+        <!-- Расчет -->
+        <div class="section total">
+            <h3>📊 Результат</h3>
+            <p><strong>Field 83:</strong> <span id="calc83">0.00</span> € (К доплате/возврату)</p>
+            <p><strong>Логика:</strong> 41c (0% экспорт) - (66 + 62 + 67) = Возврат НДС</p>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="loadRealExample()">
+                📋 Загрузить реальный пример
+            </button>
+            
+            <button class="btn" onclick="calculateVAT()">
+                🧮 Рассчитать
+            </button>
+            
+            <button class="btn btn-warning" onclick="transferToMain()">
+                ✨ Передать в основную форму
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class SimpleVATForm {
+            constructor() {
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                const fields = ['field41a', 'field81a', 'field81b', 'field66', 'field62', 'field67'];
+                fields.forEach(fieldId => {
+                    const element = document.getElementById(fieldId);
+                    if (element) {
+                        element.addEventListener('input', () => this.updateCalculation());
+                    }
+                });
+            }
+
+            getFieldValue(fieldId) {
+                const element = document.getElementById(fieldId);
+                return parseFloat(element?.value) || 0;
+            }
+
+            setFieldValue(fieldId, value) {
+                const element = document.getElementById(fieldId);
+                if (element) {
+                    element.value = value.toFixed(2);
+                }
+            }
+
+            updateCalculation() {
+                // Простой расчет по логике: Export 0% НДС минус зачетный НДС
+                const field66 = this.getFieldValue('field66');
+                const field62 = this.getFieldValue('field62');
+                const field67 = this.getFieldValue('field67');
+                
+                const totalVorsteuer = field66 + field62 + field67;
+                const field83 = 0 - totalVorsteuer; // Export без НДС минус зачетный
+                
+                document.getElementById('calc83').textContent = field83.toFixed(2);
+                
+                // Меняем цвет в зависимости от результата
+                const calcElement = document.getElementById('calc83');
+                if (field83 < 0) {
+                    calcElement.style.color = '#4caf50'; // Зеленый для возврата
+                } else if (field83 > 0) {
+                    calcElement.style.color = '#f44336'; // Красный для доплаты
+                } else {
+                    calcElement.style.color = '#2196f3'; // Синий для нуля
+                }
+            }
+        }
+
+        // Глобальные функции
+        function loadRealExample() {
+            // Загружаем реальные данные из вашего примера
+            const form = window.vatForm;
+            
+            form.setFieldValue('field41a', 55877.50); // Export в ЕС
+            form.setFieldValue('field81a', 369.11);   // Покупки с НДС в Германии
+            form.setFieldValue('field81b', 44063.40); // Товары без НДС
+            form.setFieldValue('field66', 70.13);     // НДС от поставщиков
+            form.setFieldValue('field62', 8843.98);   // Импортный НДС
+            form.setFieldValue('field67', 0.00);      // Другой НДС
+            
+            form.updateCalculation();
+            
+            alert('✅ Реальный пример загружен!\n\nЭто данные из вашей практики:\n- Export: 55.877,50 €\n- Импортные налоги: 8.843,98 €\n- Результат: -8.914,11 € (возврат)');
+        }
+
+        function calculateVAT() {
+            window.vatForm.updateCalculation();
+            
+            const field83 = parseFloat(document.getElementById('calc83').textContent);
+            
+            let message = '📊 Расчет завершен!\n\n';
+            
+            if (field83 < 0) {
+                message += `💰 К ВОЗВРАТУ: ${Math.abs(field83).toFixed(2)} €\n\n`;
+                message += 'Это типичная ситуация для экспорта:\n';
+                message += '• Export имеет 0% НДС\n';
+                message += '• Но есть зачетный НДС от покупок\n';
+                message += '• Поэтому получается возврат НДС';
+            } else if (field83 > 0) {
+                message += `💸 К ДОПЛАТЕ: ${field83.toFixed(2)} €`;
+            } else {
+                message += `⚖️ БАЛАНС: 0.00 €`;
+            }
+            
+            alert(message);
+        }
+
+        function transferToMain() {
+            // Собираем данные для передачи
+            const transferData = {
+                field10: 0,
+                field40a: 0, // Внутренние продажи с НДС
+                field40b: 0, // Внутренние продажи без НДС  
+                field41a: window.vatForm.getFieldValue('field41a'), // Export
+                field41b: 0,
+                field43: 0,
+                field81a: window.vatForm.getFieldValue('field81a'), // Покупки с НДС
+                field81b: window.vatForm.getFieldValue('field81b'), // Товары без НДС
+                field89a: 0,
+                field89b: 0,
+                field66: window.vatForm.getFieldValue('field66'),   // НДС поставщики
+                field62: window.vatForm.getFieldValue('field62'),   // Импортный НДС
+                field67: window.vatForm.getFieldValue('field67')    // Другой НДС
+            };
+
+            // Проверяем, открыта ли форма из основного окна
+            if (window.opener && !window.opener.closed) {
+                // Отправляем данные в основное окно
+                window.opener.postMessage({
+                    type: 'VAT_DATA_TRANSFER',
+                    data: transferData
+                }, '*');
+                
+                alert('✅ Данные успешно переданы в основную декларацию!\n\nВсе поля будут заполнены автоматически.');
+                
+                // Предлагаем закрыть окно
+                const closeWindow = confirm('Закрыть окно ввода данных?');
+                if (closeWindow) {
+                    window.close();
+                }
+            } else {
+                // Если окно открыто напрямую, показываем JSON
+                const jsonData = JSON.stringify(transferData, null, 2);
+                
+                const popup = window.open('', '_blank', 'width=800,height=600');
+                popup.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Данные для передачи</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            pre { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+                            .btn { padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 10px 5px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>🚀 Данные готовы к передаче</h2>
+                        <p>Скопируйте эти данные для использования в основной форме:</p>
+                        <pre id="jsonData">${jsonData}</pre>
+                        <button class="btn" onclick="copyToClipboard()">📋 Скопировать</button>
+                        <script>
+                            function copyToClipboard() {
+                                const text = document.getElementById('jsonData').textContent;
+                                navigator.clipboard.writeText(text).then(() => {
+                                    alert('Данные скопированы в буфер обмена!');
+                                });
+                            }
+                        </script>
+                    </body>
+                    </html>
+                `);
+            }
+        }
+
+        // Инициализация при загрузке
+        let vatForm;
+        document.addEventListener('DOMContentLoaded', function() {
+            vatForm = new SimpleVATForm();
+            window.vatForm = vatForm;
+            console.log('🚀 Simple VAT Input Form готова!');
+        });
+    </script>
+</body>
+</html>
+        
