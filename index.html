@@ -17,6 +17,28 @@
             <div style="margin-top: 10px; font-size: 12px; color: #555;">
                 Модульная архитектура v2.0 | By Leanid (architect), Dashka (super-senior), Jimmy (developer)
             </div>
+            
+            <!-- 🆕 ДОБАВЛЯЕМ ПРЕЗЕНТАЦИОННУЮ ПАНЕЛЬ -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 10px; margin: 20px 0; text-align: center;">
+                <h3 style="margin: 0 0 10px 0; font-size: 16px;">🎯 Professional Input Mode</h3>
+                <button onclick="openPresentationForm()" style="
+                    background: rgba(255,255,255,0.2); 
+                    border: 2px solid rgba(255,255,255,0.3); 
+                    color: white; 
+                    padding: 12px 24px; 
+                    border-radius: 8px; 
+                    cursor: pointer; 
+                    font-weight: bold;
+                    font-size: 14px;
+                    backdrop-filter: blur(10px);
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+                    📊 Открыть форму ввода данных
+                </button>
+                <p style="margin: 10px 0 0 0; font-size: 12px; opacity: 0.8;">
+                    Для презентаций и ввода сложных данных импорта
+                </p>
+            </div>
         </div>
 
         <div class="company-info">
@@ -253,9 +275,7 @@
         <!-- Footer -->
         <div style="text-align: center; margin-top: 30px; padding: 20px; background: #f5f5f5; border-radius: 8px; font-size: 12px; color: #666;">
             <strong>🚀 IT AI SOLAR Dashka SmartStb v2.0</strong><br>
-            <!-- Модульная архитектура | Deployed via /solar/deploy.yml<br> -->
             <strong>Team:</strong> Leanid (architect) → Dasha (senior) → Jimmy (developer)<br>
-            <!-- <strong>Modules:</strong> vat-calculator.js | export-manager.js | data-loader.js | dashka-styles.css -->
         </div>
     </div>
 
@@ -265,10 +285,96 @@
     <script src="js/export-manager.js"></script>
     
     <script>
+        // 🆕 ФУНКЦИЯ ОТКРЫТИЯ ПРЕЗЕНТАЦИОННОЙ ФОРМЫ
+        function openPresentationForm() {
+            // Открываем презентационную форму в новом окне
+            const presentationWindow = window.open('1vat_input_form.html', '_blank', 'width=1400,height=900,scrollbars=yes,resizable=yes');
+            
+            // Добавляем слушатель для получения данных обратно
+            window.addEventListener('message', function(event) {
+                if (event.data && event.data.type === 'VAT_DATA_TRANSFER') {
+                    const vatData = event.data.data;
+                    
+                    console.log('📥 Получены данные из презентационной формы:', vatData);
+                    
+                    // Заполняем основную форму
+                    Object.entries(vatData).forEach(([fieldId, value]) => {
+                        const element = document.getElementById(fieldId);
+                        if (element) {
+                            element.value = value.toFixed(2);
+                            
+                            // Добавляем визуальный эффект переданного поля
+                            element.style.background = 'linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%)';
+                            element.style.border = '2px solid #4caf50';
+                            element.style.transition = 'all 2s ease';
+                            
+                            // Убираем эффект через 3 секунды
+                            setTimeout(() => {
+                                element.style.background = '';
+                                element.style.border = '';
+                            }, 3000);
+                        }
+                    });
+                    
+                    // Запускаем пересчет в основной форме
+                    if (typeof calculateTax === 'function') {
+                        setTimeout(() => {
+                            calculateTax();
+                        }, 500);
+                    }
+                    
+                    // Показываем уведомление об успешной передаче
+                    showTransferNotification();
+                }
+            });
+        }
+
+        // 🆕 УВЕДОМЛЕНИЕ О ПЕРЕДАЧЕ ДАННЫХ
+        function showTransferNotification() {
+            const notification = document.createElement('div');
+            notification.innerHTML = `
+                <div style="
+                    position: fixed; 
+                    top: 20px; 
+                    right: 20px; 
+                    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); 
+                    color: white; 
+                    padding: 20px; 
+                    border-radius: 10px; 
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                    z-index: 10000;
+                    animation: slideIn 0.5s ease;
+                    max-width: 300px;
+                ">
+                    <h4 style="margin: 0 0 10px 0;">✅ Данные переданы!</h4>
+                    <p style="margin: 0; font-size: 14px;">Все поля заполнены из презентационной формы и пересчитаны</p>
+                </div>
+                <style>
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                </style>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Убираем уведомление через 4 секунды
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.5s ease reverse';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 500);
+            }, 4000);
+        }
+
         // Глобальная инициализация для совместимости
         window.addEventListener('load', function() {
             console.log('🚀 IT AI SOLAR Dashka SmartStb v2.0 - Fully Loaded');
             console.log('📁 Modular Architecture Active');
+            console.log('📊 Presentation Form Integration Ready');
             console.log('👥 Team: Leonid → Dasha → Claude → Jimmy');
         });
     </script>
